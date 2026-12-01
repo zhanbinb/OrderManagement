@@ -30,3 +30,56 @@ Content-Type: application/json
 }
 
 ### RAG 文档检索
+
+
+
+# curl -X POST "http://localhost:5019/api/rag/search" 
+#  -H "Content-Type: application/json" 
+#  -d '{
+#    "question": "如何申请员工年假？",
+#    "topK": 5
+#  }'
+POST http://localhost:5019/api/rag/search
+Content-Type: application/json
+
+{
+  "question": "如何申请员工年假？",
+  "topK": 5
+}
+
+###
+
+
+
+# curl -X POST "http://localhost:5019/api/rag/ask" 
+#  -H "Content-Type: application/json" 
+#  -d '{
+#    "question": "订单创建之后如何查询订单状态？",
+#    "topK": 5
+#  }'
+POST http://localhost:5019/api/rag/ask
+Content-Type: application/json
+
+{
+  "question": "订单创建之后如何查询订单状态？",
+  "topK": 5
+}
+
+###
+
+
+# curl -X POST "http://localhost:5019/api/rag/ask" 
+#  -H "Content-Type: application/json" 
+#  -d '{
+#    "question": "如何申请员工年假？",
+#    "topK": 5
+#  }'
+POST http://localhost:5019/api/rag/ask
+Content-Type: application/json
+
+{
+  "question": "如何申请员工年假？",
+  "topK": 5
+}
+
+###

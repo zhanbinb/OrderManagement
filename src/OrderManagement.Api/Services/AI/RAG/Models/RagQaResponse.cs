@@ -1,6 +1,11 @@
 namespace OrderManagement.Api.Services.AI.RAG.Models;
 
-public class RagQaResponse
-{
-    
-}
+public sealed record RagQaResponse(
+    string Question,
+    string Answer,
+    IReadOnlyList<RagSource> Sources);
+
+public sealed record RagSource(
+    string SourceFileName,
+    Guid DocumentChunkId,
+    string Content);

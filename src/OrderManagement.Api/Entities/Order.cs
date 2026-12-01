@@ -9,6 +9,11 @@ public class Order
     public int Id { get; set; }
 
     public string OrderNo { get; set; } = string.Empty;
+    
+    /// <summary>
+    /// 订单所属用户 ID，对应 JWT 的 NameIdentifier
+    /// </summary>
+    public string OwnerUserId { get; set; } = string.Empty;
 
     public string CustomerName { get; set; } = string.Empty;
 
@@ -21,4 +26,6 @@ public class Order
     public DateTime? UpdatedAt { get; set; }
     
     public uint Version { get; set; }
+    
+
 }

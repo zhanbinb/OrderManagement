@@ -27,8 +27,12 @@ public class OrdersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(CreateOrderRequest request)
+    public async Task<IActionResult> Create(OrderManagement.Api.DTOs.Orders.CreateOrderRequest request)
     {
+        _logger.LogInformation(
+            "CreateOrderRequest 实际类型：{TypeName}",
+            typeof(OrderManagement.Api.DTOs.Orders.CreateOrderRequest).AssemblyQualifiedName);    
+        
         var order = await _orderService.CreateAsync(request);
 
         return StatusCode(StatusCodes.Status201Created, order);

@@ -1,45 +1,38 @@
-### 消息推送
-POST http://localhost:5019/api/Message/publish
-Content-Type: application/json
-###
 
-### DDD 创建订单
-POST http://localhost:5019/api/ddd/orders
-Content-Type: application/json
+@baseUrl = http://localhost:5019
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsInBlcm1pc3Npb24iOlsib3JkZXIucmVhZCIsIm9yZGVyLm1hbmFnZSJdLCJleHAiOjE3OTU3NzQ3NTQsImlzcyI6Ik9yZGVyTWFuYWdlbWVudC5BcGkiLCJhdWQiOiJPcmRlck1hbmFnZW1lbnQuQ2xpZW50In0.Y5jYlUUmef7kFElqd1rhzZUlbnawWqsHuv8wY0bYzjc
+@operationId = 8c049db1-cb45-4a61-9e46-6d9efa34894a
 
-{
-  "items": [
-    {
-      "productId": 1001,
-      "productName": "机械键盘",
-      "unitPrice": 299.00,
-      "currency": "CNY",
-      "quantity": 2
-    },
-    {
-      "productId": 1002,
-      "productName": "鼠标",
-      "unitPrice": 99.00,
-      "currency": "CNY",
-      "quantity": 1
-    }
-  ]
-}
-### DDD 获取订单详情
-GET http://localhost:5019/api/ddd/orders/2
-Accept: application/json
-###
 
-### DDD 更新订单商品数量
-PUT http://localhost:5019/api/ddd/orders/2/items/20988857-5eaa-475e-872e-d0fec7a93707/quantity
+
+# @name loginReq
+POST http://localhost:5019/api/auth/login
 Content-Type: application/json
 
 {
-  "quantity": 3
+  "username": "admin",
+  "password": "123456"
 }
-###
+### loginResp
 
-### DDD 取消订单
-POST http://localhost:5019/api/ddd/orders/2/cancel
+POST http://localhost:5019/api/orders
 Content-Type: application/json
-###
+
+{
+ 
+}
+
+### AI创建订单取消申请
+POST {{baseUrl}}/api/ai/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "question": "请帮我申请取消订单 ORD20261102001。只创建取消申请，不要直接修改订单状态。"
+}
+
+
+### 确认订单取消申请
+POST {{baseUrl}}/api/orders/approval/{{operationId}}/confirm
+Authorization: Bearer {{token}}
+Content-Type: application/json

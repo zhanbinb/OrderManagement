@@ -1,6 +1,9 @@
+using OrderManagement.Api.Services.AI.RAG.Models;
+
 namespace OrderManagement.Api.Services.AI.RAG.Interfaces;
 
-public class IDocumentChunker
+public interface IDocumentChunker
 {
-    
+    IReadOnlyList<DocumentChunk> Chunk(
+        KnowledgeDocument document);
 }

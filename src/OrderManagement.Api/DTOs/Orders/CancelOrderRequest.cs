@@ -1,6 +1,6 @@
 namespace OrderManagement.Api.DTOs.Orders;
 
-public class CancelOrderRequest
+public sealed class CancelOrderRequest
 {
-    
+    public string OrderNo { get; set; } = string.Empty;
 }

@@ -1,3 +1,4 @@
+using System.ClientModel;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Consul;
@@ -5,8 +6,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.OpenApi;
+using OpenAI;
 using OrderManagement.Api.Data;
 
 using OrderManagement.Api.Filters;
@@ -16,6 +19,12 @@ using OrderManagement.Api.Messaging.Consumers;
 using OrderManagement.Api.Middleware;
 using OrderManagement.Api.Middlewares;
 using OrderManagement.Api.Services;
+using OrderManagement.Api.Services.AI;
+using OrderManagement.Api.Services.AI.RAG.Interfaces;
+using OrderManagement.Api.Services.AI.RAG.Loaders;
+using OrderManagement.Api.Services.AI.RAG.Models;
+using OrderManagement.Api.Services.AI.RAG.Repositories;
+using OrderManagement.Api.Services.AI.RAG.Services;
 using OrderManagement.Api.Services.Orders;
 using OrderManagement.Api.Settings;
 using OrderManagement.Application.Services;
@@ -83,7 +92,7 @@ builder.Services.Configure<OrderSettings>(builder.Configuration.GetSection("Orde
 //注册EF Core
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseNpgsql(connectionString,npgsqlOptions => npgsqlOptions.UseVector()));
 
 //注册全局异常
 builder.Services.AddProblemDetails();
@@ -209,6 +218,28 @@ builder.Host.UseDefaultServiceProvider(options =>
 
 builder.Services.AddOpenApi(options =>
 {
+    // 解决不同命名空间下同名 DTO 的 Schema ID 冲突
+    options.CreateSchemaReferenceId = type =>
+    {
+        // 保留框架默认不生成引用 ID 的类型
+        var defaultId =
+            Microsoft.AspNetCore.OpenApi.OpenApiOptions
+                .CreateDefaultSchemaReferenceId(type);
+
+        if (defaultId is null)
+        {
+            return null;
+        }
+
+        // 将命名空间加入 Schema ID
+        var namespaceName = type.Type.Namespace?
+            .Replace(".", "_");
+
+        return string.IsNullOrEmpty(namespaceName)
+            ? defaultId
+            : $"{namespaceName}_{defaultId}";
+    };
+
     // 1. 注册 JWT Bearer 安全认证方案
     options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
@@ -290,7 +321,100 @@ builder.Services.AddSingleton<IConsulClient>(_ =>
         config.Address = new Uri(consulAddress);
     }));
 
-builder.Services.AddHostedService<ConsulRegistrationService>();
+var enableConsul = builder.Configuration.GetValue<bool>(
+    "Consul:Enabled");
+
+if (enableConsul)
+{
+    builder.Services.AddHostedService<ConsulRegistrationService>();
+}
+
+if (builder.Environment.IsDevelopment())
+{
+    var envPath = Path.Combine(
+        builder.Environment.ContentRootPath,
+        ".env");
+
+    if (!File.Exists(envPath))
+    {
+        throw new FileNotFoundException(
+            $"没有找到 .env 文件：{envPath}");
+    }
+
+    DotNetEnv.Env.Load(envPath);
+
+    // 重新添加环境变量配置源
+    builder.Configuration.AddEnvironmentVariables();
+}
+
+// 注册AI配置
+var aiSettings = builder.Configuration
+    .GetSection(AISettings.SectionName)
+    .Get<AISettings>() ?? throw    new InvalidOperationException("AI 配置缺失");
+
+builder.Services.AddSingleton<IChatClient>(_ =>
+{
+    var client = new OpenAI.Chat.ChatClient(
+        model: aiSettings.Model,
+        credential: new System.ClientModel.ApiKeyCredential(
+            aiSettings.ApiKey),
+        options: new OpenAI.OpenAIClientOptions
+        {
+            Endpoint = new Uri(aiSettings.BaseUrl)
+        });
+
+    return client.AsIChatClient();
+});
+
+builder.Services.AddSingleton<InMemoryConversationStore>();
+
+builder.Services.AddTransient<AIChatService>();
+
+builder.Services.AddScoped<OrderTools>();
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+builder.Services.AddScoped<
+    IOrderApprovalService,
+    OrderApprovalService>();
+
+builder.Services.AddSingleton<
+    IDocumentLoader,
+    TextDocumentLoader>();
+
+builder.Services.AddSingleton<
+    IDocumentChunker,
+    DocumentChunker>();
+
+builder.Services.AddScoped<
+    IDocumentEmbeddingRepository,
+    DocumentEmbeddingRepository>();
+
+builder.Services.AddScoped<
+    IRagRetrievalService,
+    RagRetrievalService>();
+
+builder.Services.AddScoped<
+    IRagIngestionService,
+    RagIngestionService>();
+
+builder.Services.Configure<EmbeddingSettings>(
+    builder.Configuration.GetSection(EmbeddingSettings.SectionName));
+
+builder.Services.AddHttpClient<
+    IEmbeddingService,
+    OpenAiCompatibleEmbeddingService>();
+
+builder.Services.AddScoped<
+    IRagQaService,
+    RagQaService>();
+
+builder.Services.Configure<RagSettings>(
+    builder.Configuration.GetSection(RagSettings.SectionName));
+
+
 
 var app = builder.Build();
 

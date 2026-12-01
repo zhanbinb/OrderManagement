@@ -1,0 +1,32 @@
+### RAG 文档入库
+POST http://localhost:5019/api/rag/ingest
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsInBlcm1pc3Npb24iOlsib3JkZXIucmVhZCIsIm9yZGVyLm1hbmFnZSJdLCJleHAiOjE3OTYxMTg5NjQsImlzcyI6Ik9yZGVyTWFuYWdlbWVudC5BcGkiLCJhdWQiOiJPcmRlck1hbmFnZW1lbnQuQ2xpZW50In0.bs0yRzRjZnfX_kMecuViAQuDvZtGiff5Y0c4zjiAX1Q
+Content-Type: multipart/form-data; boundary=RagBoundary
+
+--RagBoundary
+Content-Disposition: form-data; name="file"; filename="order-knowledge.md"
+Content-Type: text/markdown
+
+< ./order-knowledge.md
+--RagBoundary--
+
+
+
+
+
+###
+# curl -X POST "http://localhost:5019/api/rag/search" 
+#  -H "Content-Type: application/json" 
+#  -d '{
+#    "question": "订单创建之后如何查询订单状态？",
+#    "topK": 5
+#  }'
+POST http://localhost:5019/api/rag/search
+Content-Type: application/json
+
+{
+  "question": "订单创建之后如何查询订单状态？",
+  "topK": 5
+}
+
+### RAG 文档检索

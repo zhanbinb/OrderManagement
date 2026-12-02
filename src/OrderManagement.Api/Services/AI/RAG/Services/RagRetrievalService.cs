@@ -47,8 +47,15 @@ public sealed class RagRetrievalService(
         var queryVector = new Vector(embedding.ToArray());
 
         // 5. 执行相似度检索
-        var results= await repository.SearchSimilarAsync(
+        // var results= await repository.SearchSimilarAsync(
+        //     queryVector,
+        //     topK,
+        //     cancellationToken);
+        
+        // Hybrid Search
+        var results = await repository.HybridSearchAsync(
             queryVector,
+            question,
             topK,
             cancellationToken);
 

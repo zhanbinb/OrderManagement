@@ -17,8 +17,8 @@ SELECT
     v.file_name,
     (
         ARRAY[v.first_value] ||
-        array_fill(0::real, ARRAY[767])
-        )::vector(768),
+        array_fill(0::real, ARRAY[1023])
+        )::vector(1024),
     NOW()
 FROM (
          VALUES
@@ -35,6 +35,6 @@ FROM (
              (
                  '如何配置 Redis 缓存？可以使用分布式缓存提高系统性能。',
                  'rag-test-redis.txt',
-                 0.0::real
+                 0.7::real
              )
      ) AS v(content, file_name, first_value);

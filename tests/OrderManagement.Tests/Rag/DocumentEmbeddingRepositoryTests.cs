@@ -23,7 +23,7 @@ public class DocumentEmbeddingRepositoryTests
 
         var queryVector = new Vector(
             new float[] { 1.0f }
-                .Concat(new float[767])
+                .Concat(new float[1023])
                 .ToArray());
 
         // Act

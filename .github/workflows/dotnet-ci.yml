@@ -33,4 +33,6 @@ jobs:
         run: dotnet build OrderManagement.slnx --configuration Release --no-restore
 
       - name: Run tests
-        run: dotnet test tests/OrderManagement.Tests/OrderManagement.Tests.csproj --configuration Release --no-build --verbosity normal
+        # OrderManagement.Tests.Rag 下的集成测试需要本地 pgvector Postgres（含种子数据），
+        # CI runner 无此服务，故在 CI 中排除；本地执行时去掉 --filter 即可全量运行。
+        run: dotnet test tests/OrderManagement.Tests/OrderManagement.Tests.csproj --configuration Release --no-build --verbosity normal --filter "FullyQualifiedName!~OrderManagement.Tests.Rag"

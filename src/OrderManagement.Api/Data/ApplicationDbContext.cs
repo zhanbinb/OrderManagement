@@ -86,6 +86,13 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(x => x.Embedding)
                 .HasColumnType("vector(1024)");
 
+            // EF Core InMemory provider 不支持 pgvector 的 Vector 类型，
+            // 模型校验会抛异常导致所有使用 InMemory 的测试失败，此处忽略该属性。
+            if (Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory")
+            {
+                entity.Ignore(x => x.Embedding);
+            }
+
             entity.HasIndex(x => x.DocumentChunkId)
                 .IsUnique();
         });

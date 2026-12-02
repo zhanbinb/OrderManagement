@@ -7,5 +7,6 @@ public interface IRagQaService
     Task<RagQaResponse> AskAsync(
         string question,
         int topK = 5,
+        string? conversationId = null,
         CancellationToken cancellationToken = default);
 }

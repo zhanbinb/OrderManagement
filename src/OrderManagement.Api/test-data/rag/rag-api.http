@@ -32,6 +32,21 @@ Content-Type: application/json
 ### RAG 文档检索
 
 
+# curl -X POST "http://localhost:5019/api/rag/search" 
+#  -H "Content-Type: application/json" 
+#  -d '{
+#    "question": "ORD20261102001",
+#    "topK": 5
+#  }'
+POST http://localhost:5019/api/rag/search
+Content-Type: application/json
+
+{
+  "question": "ORD20261102001",
+  "topK": 5
+}
+
+###
 
 # curl -X POST "http://localhost:5019/api/rag/search" 
 #  -H "Content-Type: application/json" 
@@ -43,7 +58,7 @@ POST http://localhost:5019/api/rag/search
 Content-Type: application/json
 
 {
-  "question": "如何申请员工年假？",
+  "question": "那已经发货的呢？",
   "topK": 5
 }
 
@@ -83,3 +98,41 @@ Content-Type: application/json
 }
 
 ###
+
+
+
+# curl -X POST "http://localhost:5019/api/rag/search" 
+#  -H "Content-Type: application/json" 
+#  -d '{
+#    "question": "已经发货的订单能不能取消？",
+#    "topK": 5
+#  }'
+POST http://localhost:5019/api/rag/search
+Content-Type: application/json
+
+{
+  "question": "已经发货的订单能不能取消？",
+  "topK": 5
+}
+
+###
+
+### RAG 问答
+POST http://localhost:5019/api/rag/ask
+Content-Type: application/json
+
+{
+  "question": "待支付的订单可以取消吗？",
+  "topK": 5,
+  "conversationId": "test-conversation-1"
+}
+
+### 第二轮
+POST http://localhost:5019/api/rag/ask
+Content-Type: application/json
+
+{
+  "question": "那已经发货的呢？",
+  "topK": 5,
+  "conversationId": "test-conversation-1"
+}

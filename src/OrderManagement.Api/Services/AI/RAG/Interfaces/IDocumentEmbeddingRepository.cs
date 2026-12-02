@@ -26,4 +26,10 @@ public interface IDocumentEmbeddingRepository
         Vector queryVector,
         int topK = 5,
         CancellationToken cancellationToken = default);
+    
+    Task<IReadOnlyList<RagRetrievedChunk>> HybridSearchAsync(
+        Vector queryVector,
+        string keywordQuery,
+        int topK = 5,
+        CancellationToken cancellationToken = default);
 }

@@ -6,7 +6,10 @@ namespace OrderManagement.Api.Controllers;
 [ApiController]
 [Route("api/rag")]
 public class RagController(
-    IRagIngestionService ingestionService,IRagRetrievalService retrievalService,IRagQaService qaService) : ControllerBase
+    IRagIngestionService ingestionService,
+    IRagRetrievalService retrievalService,
+    IRerankService rerankService,
+    IRagQaService qaService) : ControllerBase
 {
     [HttpPost("ingest")]
     [Consumes("multipart/form-data")]
@@ -69,21 +72,30 @@ public class RagController(
     {
         var results = await retrievalService.RetrieveAsync(
             request.Question,
+            request.TopK * 2,
+            cancellationToken);
+
+        var rerankedResults = await rerankService.RerankAsync(
+            request.Question,
+            results,
             request.TopK,
             cancellationToken);
 
-        return Ok(results.Select(x => new
+        return Ok(rerankedResults.Select(x => new
         {
             x.Content,
             x.SourceFileName,
             x.DocumentChunkId,
             x.Distance,
-            x.Similarity
+            x.Similarity,
+            x.HybridScore,
+            x.RerankScore
         }));
     }
     public sealed record RagAskRequest(
         string Question,
-        int TopK = 5);
+        int TopK = 5,
+        string? ConversationId = null);
 
     [HttpPost("ask")]
     public async Task<IActionResult> Ask(
@@ -93,6 +105,7 @@ public class RagController(
         var result = await qaService.AskAsync(
             request.Question,
             request.TopK,
+            request.ConversationId,
             cancellationToken);
 
         return Ok(result);

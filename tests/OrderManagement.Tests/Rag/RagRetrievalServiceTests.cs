@@ -38,7 +38,7 @@ public class RagRetrievalServiceTests
         var repository = new DocumentEmbeddingRepository(dbContext);
 
         // 模拟用户问题对应的向量
-        var queryVector = new float[768];
+        var queryVector = new float[1024];
         queryVector[0] = 1.0f;
 
         var fakeEmbeddingService = new FakeEmbeddingService(queryVector);

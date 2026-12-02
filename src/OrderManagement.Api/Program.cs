@@ -414,7 +414,14 @@ builder.Services.AddScoped<
 builder.Services.Configure<RagSettings>(
     builder.Configuration.GetSection(RagSettings.SectionName));
 
+builder.Services.Configure<RerankSettings>(
+    builder.Configuration.GetSection(RerankSettings.SectionName));
 
+builder.Services.AddHttpClient<IRerankService, SiliconFlowRerankService>();
+
+builder.Services.AddSingleton<
+    IRagConversationStore,
+    InMemoryRagConversationStore>();
 
 var app = builder.Build();
 

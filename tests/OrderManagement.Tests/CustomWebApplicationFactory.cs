@@ -51,6 +51,13 @@ public class CustomWebApplicationFactory
             // 使用内存缓存替代 Redis
             services.RemoveAll<IDistributedCache>();
             services.AddDistributedMemoryCache();
+
+            // 用内存实现替代 Redis 会话存储，测试环境无 IConnectionMultiplexer
+            services.RemoveAll<
+                OrderManagement.Api.Services.AI.RAG.Interfaces.IRagConversationStore>();
+            services.AddSingleton<
+                OrderManagement.Api.Services.AI.RAG.Interfaces.IRagConversationStore,
+                OrderManagement.Api.Services.AI.RAG.Interfaces.InMemoryRagConversationStore>();
         });
     }
 }

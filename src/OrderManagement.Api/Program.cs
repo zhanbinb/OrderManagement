@@ -20,6 +20,7 @@ using OrderManagement.Api.Middleware;
 using OrderManagement.Api.Middlewares;
 using OrderManagement.Api.Services;
 using OrderManagement.Api.Services.AI;
+using OrderManagement.Api.Services.AI.RAG;
 using OrderManagement.Api.Services.AI.RAG.Interfaces;
 using OrderManagement.Api.Services.AI.RAG.Loaders;
 using OrderManagement.Api.Services.AI.RAG.Models;
@@ -421,7 +422,8 @@ builder.Services.AddHttpClient<IRerankService, SiliconFlowRerankService>();
 
 builder.Services.AddSingleton<
     IRagConversationStore,
-    InMemoryRagConversationStore>();
+    RedisRagConversationStore>();
+
 
 var app = builder.Build();
 

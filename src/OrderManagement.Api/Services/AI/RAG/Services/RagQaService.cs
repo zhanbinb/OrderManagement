@@ -11,7 +11,8 @@ public sealed class RagQaService(
     IRagRetrievalService retrievalService,
     IRerankService rerankService,
     IRagConversationStore conversationStore,
-    IOptions<RagSettings> ragOptions)
+    IOptions<RagSettings> ragOptions,
+    ILogger<RagQaService> logger)
     : IRagQaService
 {
     private readonly double _minimumSimilarity =
@@ -49,15 +50,26 @@ public sealed class RagQaService(
             conversationId,
             cancellationToken)).ToArray();
 
-    // 2. Hybrid Search 召回候选资料
-    var retrievedChunks = await retrievalService.RetrieveAsync(
+// 1. 根据历史对话改写当前问题
+    var searchQuestion = await RewriteQuestionAsync(
         question,
+        history,
+        cancellationToken);
+    
+    logger.LogInformation(
+        "RAG Query Rewrite: Original={Original}, Rewritten={Rewritten}",
+        question,
+        searchQuestion);
+
+// 2. 使用改写后的问题进行 Hybrid Search
+    var retrievedChunks = await retrievalService.RetrieveAsync(
+        searchQuestion,
         Math.Max(topK, 10),
         cancellationToken);
 
-    // 3. Rerank
+// 3. 使用改写后的问题进行 Rerank
     var rerankedChunks = await rerankService.RerankAsync(
-        question,
+        searchQuestion,
         retrievedChunks,
         topK,
         cancellationToken);
@@ -153,5 +165,69 @@ public sealed class RagQaService(
         x.Content)).ToList();
 
     return new RagQaResponse(question, answer, sources);
+}
+   
+   
+private async Task<string> RewriteQuestionAsync(
+    string question,
+    IReadOnlyList<RagConversationMessage> history,
+    CancellationToken cancellationToken)
+{
+    // 没有历史记录，不需要改写
+    if (history.Count == 0)
+    {
+        return question;
+    }
+
+    var historyText = string.Join(
+        "\n",
+        history.Select(x => $"{x.Role}: {x.Content}"));
+
+    var messages = new[]
+    {
+        new ChatMessage(
+            ChatRole.System,
+            """
+            你是一个问题改写助手。
+
+            你的任务是根据历史对话，将用户当前的问题改写成一个
+            完整、独立、适合知识库检索的问题。
+
+            要求：
+            1. 保留用户当前问题的真实意图。
+            2. 结合历史对话补充必要的上下文。
+            3. 不要回答用户的问题。
+            4. 不要编造历史中没有的信息。
+            5. 只输出改写后的问题，不要解释。
+            6. 使用简体中文。
+            """),
+
+        new ChatMessage(
+            ChatRole.User,
+            $"""
+             历史对话：
+             {historyText}
+
+             当前问题：
+             {question}
+
+             请改写当前问题。
+             """)
+    };
+
+    var response = await chatClient.GetResponseAsync(
+        messages,
+        new ChatOptions
+        {
+            Temperature = 0,
+            MaxOutputTokens = 150
+        },
+        cancellationToken);
+
+    var rewrittenQuestion = response.Text?.Trim();
+
+    return string.IsNullOrWhiteSpace(rewrittenQuestion)
+        ? question
+        : rewrittenQuestion;
 }
 }

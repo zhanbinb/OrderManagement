@@ -20,17 +20,20 @@ using OrderManagement.Api.Middleware;
 using OrderManagement.Api.Middlewares;
 using OrderManagement.Api.Services;
 using OrderManagement.Api.Services.AI;
+using OrderManagement.Api.Services.AI.MCP;
 using OrderManagement.Api.Services.AI.RAG;
 using OrderManagement.Api.Services.AI.RAG.Interfaces;
 using OrderManagement.Api.Services.AI.RAG.Loaders;
 using OrderManagement.Api.Services.AI.RAG.Models;
 using OrderManagement.Api.Services.AI.RAG.Repositories;
 using OrderManagement.Api.Services.AI.RAG.Services;
+using OrderManagement.Api.Services.AI.Store;
 using OrderManagement.Api.Services.Orders;
 using OrderManagement.Api.Settings;
 using OrderManagement.Application.Services;
 using OrderManagement.Infrastructure.Persistence;
 using Serilog;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -110,12 +113,15 @@ builder.Services.AddMemoryCache();
 var redisConnection = builder.Configuration
                           .GetConnectionString("Redis")
                       ?? throw new InvalidOperationException("Redis connection string missing");
-
+// 注册 IDistributedCache，供原有缓存业务使用
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = redisConnection;
     options.InstanceName = "OrderManagement:";
 });
+// 注册 IConnectionMultiplexer，供 RAG Conversation Store 使用
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+    ConnectionMultiplexer.Connect(redisConnection));
 
 //注册限流
 builder.Services.AddRateLimiter(options =>
@@ -424,8 +430,19 @@ builder.Services.AddSingleton<
     IRagConversationStore,
     RedisRagConversationStore>();
 
+builder.Services.AddScoped<OrderAgentService>();
+
+builder.Services.AddMcpServer().WithHttpTransport(options => options.Stateless = true)
+    .WithTools<OrderMcpTools>()
+    .WithTools<RagMcpTools>();
+
+builder.Services.AddScoped<RagMcpTools>();
+
+builder.Services.AddScoped<IAgentActionStore, RedisAgentActionStore>();
 
 var app = builder.Build();
+
+app.MapMcp("/mcp").RequireAuthorization();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

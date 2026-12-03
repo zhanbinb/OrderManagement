@@ -1,0 +1,41 @@
+@token =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsInBlcm1pc3Npb24iOlsib3JkZXIucmVhZCIsIm9yZGVyLm1hbmFnZSJdLCJleHAiOjE3OTYyMDg2OTYsImlzcyI6Ik9yZGVyTWFuYWdlbWVudC5BcGkiLCJhdWQiOiJPcmRlck1hbmFnZW1lbnQuQ2xpZW50In0.GbEJzdtjoYUSZ-frOshEbSuQEPBHOga406fAlVV7ceQ
+
+### Agent 查询订单
+POST http://localhost:5019/api/agent/chat
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "message": "帮我查询订单 ORD20261102001 的状态"
+}
+
+
+### Agent 查询我的订单数量
+POST http://localhost:5019/api/agent/chat
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "message": "我一共有多少订单？"
+}
+
+
+### 第一轮：查询订单
+POST http://localhost:5019/api/agent/chat
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "message": "查询订单 ORD20261102001 的状态"
+}
+
+### 第二轮：使用上下文追问
+POST http://localhost:5019/api/agent/chat
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "sessionId": "dcc6de41dd074a898bb99c92a77d13e5",
+  "message": "那它现在可以申请取消吗？"
+}
+

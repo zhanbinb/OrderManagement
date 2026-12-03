@@ -124,7 +124,7 @@ Content-Type: application/json
 {
   "question": "待支付的订单可以取消吗？",
   "topK": 5,
-  "conversationId": "test-conversation-1"
+  "conversationId": "redis-rag-001"
 }
 
 ### 第二轮
@@ -134,5 +134,15 @@ Content-Type: application/json
 {
   "question": "那已经发货的呢？",
   "topK": 5,
-  "conversationId": "test-conversation-1"
+  "conversationId": "redis-rag-001"
+}
+
+### 第三轮
+POST http://localhost:5019/api/rag/ask
+Content-Type: application/json
+
+{
+  "question": "那需要联系谁？",
+  "topK": 5,
+  "conversationId": "redis-rag-001"
 }

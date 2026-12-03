@@ -1,0 +1,60 @@
+@token =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsInBlcm1pc3Npb24iOlsib3JkZXIucmVhZCIsIm9yZGVyLm1hbmFnZSJdLCJleHAiOjE3OTYyMjM1ODAsImlzcyI6Ik9yZGVyTWFuYWdlbWVudC5BcGkiLCJhdWQiOiJPcmRlck1hbmFnZW1lbnQuQ2xpZW50In0.wuRoKkjbLG0xxfGZPJLd8-6qSqNvIjnxz3DUzILe_08
+
+### MCP 工具调用示例
+POST http://localhost:5019/mcp
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "jsonrpc":"2.0",
+  "id":1,
+  "method":"tools/list",
+  "params":{}
+}
+
+
+
+### MCP 工具发现
+GET http://localhost:5019/api/mcp-test/tools
+Authorization: Bearer {{token}}
+
+
+
+### Agent 通过 MCP 查询订单
+POST http://localhost:5019/api/agent/chat
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "message": "查询订单 ORD20261102001 的状态"
+}
+
+
+### Agent 多轮追问
+POST http://localhost:5019/api/agent/chat
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "sessionId": "67f0fed618d948dcb9e50c351af187ae",
+  "message": "那它可以申请取消吗？"
+}
+
+
+### Agent 通过 MCP 查询订单
+POST http://localhost:5019/api/agent/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+"message": "已经发货的订单能不能取消？"
+}
+
+### Agent 通过 RAG/MCP 联合查询
+POST http://localhost:5019/api/agent/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "message": "帮我查一下订单 ORD20261102001 的状态，如果已经发货了，按照系统规则还能不能取消？"
+}

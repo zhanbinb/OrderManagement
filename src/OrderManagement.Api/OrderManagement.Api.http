@@ -1,6 +1,26 @@
-@OrderManagement.Api_HostAddress = http://localhost:5019
+@token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsInBlcm1pc3Npb24iOlsib3JkZXIucmVhZCIsIm9yZGVyLm1hbmFnZSJdLCJleHAiOjE3OTYyNjcyMzksImlzcyI6Ik9yZGVyTWFuYWdlbWVudC5BcGkiLCJhdWQiOiJPcmRlck1hbmFnZW1lbnQuQ2xpZW50In0.lnq7THk2_hxAv5J1q-ACL129UiifObc5QN7rKuFkz38
+@operationId=de7323fe13214b39ab8f9da366fd2d35
 
-GET {{OrderManagement.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. 登录获取 JWT
+POST http://localhost:5019/api/auth/login
+Content-Type: application/json
 
-###
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+
+### 2. 创建取消确认请求
+POST http://localhost:5019/api/agent/cancel/prepare
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "orderNumber": "ORD20261102001",
+  "sessionId": "test-session-001"
+}
+
+### 3. 确认取消申请
+POST http://localhost:5019/api/ai/agent/actions/{{operationId}}/confirm
+Authorization: Bearer {{token}}

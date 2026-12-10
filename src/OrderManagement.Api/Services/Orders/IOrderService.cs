@@ -16,4 +16,6 @@ public interface IOrderService
     Task<bool> DeleteAsync(int id);
 
     Task<List<OrderListItemDto>> GetPendingAsync();
+    
+    Task<OrderDetailDto?> GetByOrderNumberAsync(string orderNumber);
 }

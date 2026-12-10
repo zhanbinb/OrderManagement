@@ -72,4 +72,31 @@ public class RabbitMqProducer
             body: body,
             cancellationToken: cancellationToken);
     }
+
+
+
+    public async Task PublishMsgAsync(
+        OrderCreatedMessage message,
+        CancellationToken cancellationToken = default)
+    {
+        // 1. 连接 RabbitMQ
+        var factory = new ConnectionFactory
+        {
+            HostName = _options.Host,
+            Port = _options.Port,
+            UserName = _options.UserName,
+            Password = _options.Password
+        };
+        
+        var connection = await factory.CreateConnectionAsync(cancellationToken);
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: cancellationToken);
+            
+        // 2. 创建队列
+        await channel.QueueDeclareAsync(
+            queue: _options.Queue,
+            durable: true,
+            exclusive: false,
+            autoDelete: false,
+            cancellationToken: cancellationToken);
+    }
 }

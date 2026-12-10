@@ -18,4 +18,6 @@ public interface IOrderRepository
     Task UpdateAsync(Order order);
 
     Task DeleteAsync(Order order);
+    
+    Task<Order?> GetByOrderNumberAsync(string orderNumber);
 }

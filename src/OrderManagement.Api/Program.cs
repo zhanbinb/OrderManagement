@@ -28,6 +28,7 @@ using OrderManagement.Api.Services.AI.RAG.Models;
 using OrderManagement.Api.Services.AI.RAG.Repositories;
 using OrderManagement.Api.Services.AI.RAG.Services;
 using OrderManagement.Api.Services.AI.Store;
+using OrderManagement.Api.Services.AI.Workflows;
 using OrderManagement.Api.Services.Orders;
 using OrderManagement.Api.Settings;
 using OrderManagement.Application.Services;
@@ -439,6 +440,10 @@ builder.Services.AddMcpServer().WithHttpTransport(options => options.Stateless =
 builder.Services.AddScoped<RagMcpTools>();
 
 builder.Services.AddScoped<IAgentActionStore, RedisAgentActionStore>();
+
+builder.Services.AddScoped<OrderWorkflowService>();
+
+builder.Services.AddScoped<MultiAgentService>();
 
 var app = builder.Build();
 

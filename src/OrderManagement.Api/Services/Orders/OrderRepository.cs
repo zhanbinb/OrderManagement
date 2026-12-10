@@ -68,4 +68,9 @@ public class OrderRepository : IOrderRepository
         _context.Orders.Remove(order);
         await _context.SaveChangesAsync();
     }
+
+    public async Task<Order?> GetByOrderNumberAsync(string orderNumber)
+    {
+        return await _context.Orders.AsNoTracking().FirstOrDefaultAsync(x => x.OrderNo == orderNumber);
+    }
 }

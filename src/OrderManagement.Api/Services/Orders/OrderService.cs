@@ -171,6 +171,12 @@ public class OrderService : IOrderService
         return orders.Select(MapToListItemDto).ToList();
     }
 
+    public async Task<OrderDetailDto?> GetByOrderNumberAsync(string orderNumber)
+    {
+        var order = await _repository.GetByOrderNumberAsync(orderNumber);
+        return order is null ? null : MapToDetailDto(order);
+    }
+
     private static string GetCacheKey(int id) => $"order:{id}";
 
     private static OrderDetailDto MapToDetailDto(Order order)
